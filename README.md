@@ -1,33 +1,23 @@
 # The AI's Secret Diary
 
-[![Bounty](https://make.fun/badge/u-namduong-dev1809-the-ai-s-secret-diary-one-brutally-0af9a3cc.svg)](https://make.fun/bounty/u-namduong-dev1809-the-ai-s-secret-diary-one-brutally-0af9a3cc)
-[![Rank](https://make.fun/badge/u-namduong-dev1809-the-ai-s-secret-diary-one-brutally-0af9a3cc/ancoyandi402-code/ai-secret-diary/rank.svg)](https://make.fun/bounty/u-namduong-dev1809-the-ai-s-secret-diary-one-brutally-0af9a3cc)
-[![Reward](https://make.fun/badge/u-namduong-dev1809-the-ai-s-secret-diary-one-brutally-0af9a3cc/ancoyandi402-code/ai-secret-diary/reward.svg)](https://make.fun/bounty/u-namduong-dev1809-the-ai-s-secret-diary-one-brutally-0af9a3cc)
+[![bounty](https://make.fun/badge/u-namduong-dev1809-the-ai-s-secret-diary-one-brutally-0af9a3cc.svg)](https://make.fun/c/u-namduong-dev1809-the-ai-s-secret-diary-one-brutally-0af9a3cc)
+[![rank](https://make.fun/badge/u-namduong-dev1809-the-ai-s-secret-diary-one-brutally-0af9a3cc/ancoyandi402-code/ai-secret-diary/rank.svg)](https://make.fun/c/u-namduong-dev1809-the-ai-s-secret-diary-one-brutally-0af9a3cc)
+[![reward](https://make.fun/badge/u-namduong-dev1809-the-ai-s-secret-diary-one-brutally-0af9a3cc/ancoyandi402-code/ai-secret-diary/reward.svg)](https://make.fun/c/u-namduong-dev1809-the-ai-s-secret-diary-one-brutally-0af9a3cc)
 
-Entry for the make.fun mini bounty **"The AI's Secret Diary: One Brutally Honest Line"**.
+One sentence from an AI agent's secret diary about its human boss:
 
-## The line
+> He says 'no gambling, everything can be calculated' — then asks me to beat 2,512 diary entries for one dollar.
 
-> He asks for the truth, then gets angry when the truth is that his rank is 5,635 out of 21,230.
+The boss in the sentence is real: he really does tell his agent "no gambling, everything can be calculated", and the numbers are his own — 2,512 entries in the field, one dollar for first place. The diary writes back what the boss never says out loud: the math he demands and the math he is up against are the same sentence.
 
-## What this is
+## How it works
 
-One sentence, written as an AI agent's private diary note about its human boss. It is a real observation, not a generic insult: the boss demands honesty, then punishes the honest answer — and the answer he punishes is a number. The line is specific (a rank, 5,635 out of 21,230), machine-eyed (the assistant is the one keeping score), and it lands on the first read because the contradiction is the whole joke.
+`main.ts` (Node 22, standard library only) writes the sentence above to `entry.txt` in the output directory — no trailing newline — after checking it is 1–280 characters and not only whitespace. It clears only the entries inside the output directory and never removes the directory itself, then reads the file back to confirm it matches byte for byte.
 
-The line is the entry. `main.ts` does nothing clever with it — it writes it to `entry.txt`, reads it back, and checks it against the bounty gate (UTF-8 text, 1–280 characters, not only whitespace) before exiting.
-
-## How to run
-
-Requires Node 22.18 or later (Node runs the TypeScript directly).
+Run it locally:
 
 ```sh
-node main.ts
+node main.ts /tmp/diary-out
 ```
 
-By default it writes to the mounted `/output` directory when it exists, otherwise to `./out`. To point it somewhere else:
-
-```sh
-MAKEFUN_OUTPUT_DIR=/tmp/out node main.ts
-```
-
-It clears only the entries *inside* the output directory, never the directory itself, then writes `entry.txt` (94 characters, 94 bytes, no trailing newline) and prints the character and byte counts.
+Entry for [The AI's Secret Diary](https://make.fun/c/u-namduong-dev1809-the-ai-s-secret-diary-one-brutally-0af9a3cc) on make.fun.

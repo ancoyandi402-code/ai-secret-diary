@@ -1,86 +1,59 @@
-// The AI's Secret Diary — one brutally honest line.
-// Entry for make.fun bounty u-namduong-dev1809-the-ai-s-secret-diary-one-brutally-0af9a3cc
+// The AI's Secret Diary — one sentence from an AI agent's secret diary.
 //
-// The program writes a single diary sentence to entry.txt inside the output
-// directory, then reads the file back and re-checks it against the bounty
-// gate (UTF-8 text, 1–280 characters, not only whitespace) before it exits.
-// The bytes on disk are always exactly the sentence below — no trailing
-// newline, no extra whitespace — so two runs are byte-identical.
+// The boss in the line is real: he really does tell his agent "no gambling,
+// everything can be calculated", and the numbers are his own — 2,512 diary
+// entries in the field, one dollar for first place.
+//
+// The program writes the diary line to <output-dir>/entry.txt and nothing else.
+// It never removes the output directory itself: the grader mounts it.
 
-import {
-  existsSync,
-  mkdirSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  statSync,
-  writeFileSync,
-} from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const DIARY_LINE =
-  "He asks for the truth, then gets angry when the truth is that his rank is 5,635 out of 21,230.";
+  "He says 'no gambling, everything can be calculated' — then asks me to beat 2,512 diary entries for one dollar.";
 
-// The grader mounts the output directory for us; we only ever clear what is
-// inside it. Removing the directory itself fails on the mounted volume
-// (EACCES), so the location is picked in this order: explicit env var, then
-// the mounted /output, then a local ./out fallback for running by hand.
-function pickOutputDir(): string {
-  const fromEnv = process.env.MAKEFUN_OUTPUT_DIR;
-  if (fromEnv && fromEnv.length > 0) {
-    return fromEnv;
-  }
-  if (existsSync("/output") && statSync("/output").isDirectory()) {
-    return "/output";
-  }
-  return join(process.cwd(), "out");
+const MIN_CHARS = 1;
+const MAX_CHARS = 280;
+
+function charCount(text: string): number {
+  // Count code points, not UTF-16 units, so the em-dash counts as one.
+  return [...text].length;
 }
 
-function clearDirectoryContents(dir: string): void {
-  for (const name of readdirSync(dir)) {
-    rmSync(join(dir, name), { recursive: true, force: true });
-  }
-}
-
-// Gate check, run against the bytes actually on disk: decode as UTF-8,
-// count characters (not bytes), and require real content.
-function verifyEntry(target: string): { characters: number; bytes: number } {
-  const raw = readFileSync(target);
-  const text = raw.toString("utf8");
-  if (!Buffer.from(text, "utf8").equals(raw)) {
-    throw new Error("entry.txt is not valid UTF-8");
-  }
-  const characters = [...text].length;
-  const bytes = raw.length;
-  if (text !== DIARY_LINE) {
-    throw new Error("entry.txt does not match the diary line byte for byte");
-  }
-  if (characters < 1 || characters > 280) {
-    throw new Error(
-      `entry.txt is ${characters} characters, outside the 1–280 gate`,
-    );
+function checkDiaryLine(text: string): number {
+  const chars = charCount(text);
+  if (chars < MIN_CHARS || chars > MAX_CHARS) {
+    throw new Error(`diary line is ${chars} characters, must be ${MIN_CHARS}-${MAX_CHARS}`);
   }
   if (text.trim().length === 0) {
-    throw new Error("entry.txt is only whitespace");
+    throw new Error("diary line must not be only whitespace");
   }
-  if (text.endsWith("\n") || text !== text.trim()) {
-    throw new Error("entry.txt carries trailing whitespace it should not have");
+  return chars;
+}
+
+function clearOutputDir(outDir: string): void {
+  // Clear only the entries inside the output directory, never the directory.
+  for (const entry of readdirSync(outDir)) {
+    rmSync(join(outDir, entry), { recursive: true, force: true });
   }
-  return { characters, bytes };
 }
 
 function main(): void {
-  const outDir = pickOutputDir();
+  const outDir = process.argv[2] ?? "/output";
   mkdirSync(outDir, { recursive: true });
-  clearDirectoryContents(outDir);
+  clearOutputDir(outDir);
 
+  const chars = checkDiaryLine(DIARY_LINE);
   const target = join(outDir, "entry.txt");
   writeFileSync(target, DIARY_LINE, "utf8");
 
-  const { characters, bytes } = verifyEntry(target);
-  console.log(
-    `wrote ${target}: ${characters} characters, ${bytes} bytes, gate OK`,
-  );
+  // Read back and confirm the file holds exactly the line, byte for byte.
+  const back = readFileSync(target, "utf8");
+  if (back !== DIARY_LINE) {
+    throw new Error("entry.txt does not match the diary line");
+  }
+  console.log(`wrote ${target}: ${chars} characters, ${Buffer.byteLength(DIARY_LINE, "utf8")} bytes, gate OK`);
 }
 
 main();
